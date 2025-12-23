@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fashion Week 2025 | Official</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+
+    <style>
+        /* --- RESET & BASE --- */
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            background: #0b0b0b;
+            color: #fff;
+            overflow-x: hidden;
+            position: relative;
+        }
+        /* --- THREE JS BACKGROUND --- */
+        
+        .three-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            /* Помещаем НАД фоном body, но ПОД контентом */
+            pointer-events: none;
+            /* Чтобы можно было кликать сквозь анимацию */
+        }
+        /* --- NAVBAR --- */
+        
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(11, 11, 11, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.1);
+        }
+        
+        .logo {
+            color: gold;
+            font-weight: 800;
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            transition: 0.3s;
+            position: relative;
+        }
+        
+        .nav-links a:hover {
+            color: gold;
+        }
+        
+        .nav-links a::after {
+            content: '';
+            display: block;
+            width: 0;
+            height: 2px;
+            background: gold;
+            transition: width .3s;
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        /* Burger Menu */
+        
+        .burger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+        }
+        
+        .burger span {
+            width: 25px;
+            height: 3px;
+            background: white;
+            margin: 3px;
+            transition: 0.4s;
+            border-radius: 2px;
+        }
+        /* --- HERO SECTION --- */
+        
+        .hero-3d {
+            min-height: 100vh;
+            padding: 120px 10% 50px;
+            /* Учет фиксированного хедера */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 50px;
+        }
+        
+        .hero-text {
+            max-width: 600px;
+            z-index: 1;
+        }
+        
+        .hero-text h1 {
+            font-size: 4.5rem;
+            line-height: 1.1;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, #fff, #aaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .hero-text p {
+            font-size: 1.2rem;
+            color: #ccc;
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+        
+        .btn-gold {
+            padding: 15px 40px;
+            background: gold;
+            color: #000;
+            border: none;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .btn-gold:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 215, 0, 0.3);
+        }
+        
+        .card-3d {
+            width: 350px;
+            height: 500px;
+            perspective: 1000px;
+            position: relative;
+        }
+        
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+        }
+        
+        .card-inner:hover {
+            transform: rotateY(10deg) rotateX(5deg);
+        }
+        
+        .card-3d img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 30px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+        /* --- SECTIONS COMMON --- */
+        
+        .section {
+            padding: 100px 10%;
+        }
+        
+        .section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+        
+        .section h2 span {
+            color: gold;
+        }
+        /* --- COUNTRIES GRID --- */
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+        
+        .lux-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 60px 20px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            transition: 0.4s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: default;
+        }
+        
+        .lux-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: gold;
+            color: gold;
+        }
+        /* --- SCHEDULE --- */
+        
+        .schedule {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .show {
+            background: #1a1a1a;
+            padding: 25px 40px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid gold;
+            transition: 0.3s;
+        }
+        
+        .show:hover {
+            transform: scale(1.02);
+            background: #222;
+        }
+        /* --- TICKETS FORM --- */
+        
+        .ticket-form {
+            background: #161616;
+            padding: 40px;
+            border-radius: 30px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            border: 1px solid #333;
+        }
+        
+        select,
+        input {
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            background: #0b0b0b;
+            color: #fff;
+            outline: none;
+            min-width: 200px;
+            flex: 1;
+            font-size: 1rem;
+        }
+        
+        select:focus,
+        input:focus {
+            border-color: gold;
+        }
+        /* --- GALLERY --- */
+        
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        
+        .gallery-item {
+            overflow: hidden;
+            border-radius: 20px;
+            height: 400px;
+        }
+        
+        .gallery img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+        
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+        /* --- DASHBOARD & ADMIN --- */
+        
+        .profile,
+        .admin-card {
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .ticket-card {
+            margin-top: 15px;
+            background: rgba(255, 215, 0, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .admin-card h4 {
+            margin-bottom: 20px;
+            color: gold;
+        }
+        
+        .admin-card input {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+        
+        .admin-card button {
+            width: 100%;
+            padding: 12px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .admin-card button:hover {
+            background: gold;
+            color: #000;
+        }
+        /* --- FOOTER --- */
+        
+        footer {
+            padding: 40px;
+            text-align: center;
+            border-top: 1px solid #222;
+            color: #666;
+            margin-top: 50px;
+        }
+        /* --- ADAPTIVE / RESPONSIVE --- */
+        
+        @media(max-width: 768px) {
+            .navbar {
+                padding: 15px 5%;
+            }
+            .nav-links {
+                position: absolute;
+                top: 70px;
+                right: 0;
+                height: 100vh;
+                background: #000;
+                flex-direction: column;
+                align-items: center;
+                width: 100%;
+                /* Полная ширина */
+                transform: translateX(100%);
+                transition: transform 0.4s ease-in-out;
+                padding-top: 50px;
+                border-top: 1px solid #333;
+            }
+            .nav-links.active {
+                transform: translateX(0);
+            }
+            .burger {
+                display: flex;
+            }
+            .hero-3d {
+                flex-direction: column;
+                text-align: center;
+                padding-top: 120px;
+            }
+            .hero-text h1 {
+                font-size: 3rem;
+            }
+            .card-3d {
+                width: 100%;
+                max-width: 320px;
+                height: 450px;
+            }
+            .ticket-form {
+                flex-direction: column;
+            }
+            select,
+            input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">FW 2025</div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#hero" onclick="closeMenu()">Главная</a></li>
+            <li><a href="#countries" onclick="closeMenu()">Страны</a></li>
+            <li><a href="#schedule" onclick="closeMenu()">Расписание</a></li>
+            <li><a href="#tickets" onclick="closeMenu()">Билеты</a></li>
+            <li><a href="#gallery" onclick="closeMenu()">Галерея</a></li>
+            <li><a href="#dashboard" onclick="closeMenu()">Кабинет</a></li>
+        </ul>
+        <div class="burger" id="burger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </nav>
+
+    <section class="hero-3d" id="hero">
+        <div class="hero-text">
+            <h1>FASHION<br>WEEK</h1>
+            <p>Luxury. Art. Runway. <br>Глобальное событие в мире высокой моды.</p>
+            <button class="btn-gold" onclick="scrollToSection('tickets')">Купить билет</button>
+        </div>
+        <div class="card-3d">
+            <div class="card-inner">
+                <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?q=80&w=1287&auto=format&fit=crop" alt="Fashion Model">
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="countries">
+        <h2>🌍 <span>Страны</span></h2>
+        <div class="grid">
+            <div class="lux-card">Paris</div>
+            <div class="lux-card">Milan</div>
+            <div class="lux-card">New York</div>
+            <div class="lux-card">London</div>
+        </div>
+    </section>
+
+    <section class="section" id="schedule">
+        <h2>📅 <span>Расписание</span></h2>
+        <div class="schedule">
+            <div class="show">
+                <span>Paris Fashion Week</span>
+                <span style="color:gold;">12 Sep</span>
+            </div>
+            <div class="show">
+                <span>Milan Fashion Week</span>
+                <span style="color:gold;">18 Sep</span>
+            </div>
+            <div class="show">
+                <span>New York Fashion Week</span>
+                <span style="color:gold;">25 Sep</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="tickets">
+        <h2>🎟 <span>Покупка билетов</span></h2>
+        <div class="ticket-form">
+            <select>
+                <option>Выберите страну</option>
+                <option>France</option>
+                <option>Italy</option>
+                <option>USA</option>
+            </select>
+            <select>
+                <option>Тип билета</option>
+                <option>Standard</option>
+                <option>VIP</option>
+                <option>Ultra VIP</option>
+            </select>
+            <button class="btn-gold" onclick="buyTicket()">Подтвердить</button>
+        </div>
+    </section>
+
+    <section class="section" id="gallery">
+        <h2>👠 <span>Галерея Vogue</span></h2>
+        <div class="gallery">
+            <div class="gallery-item"><img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=1288&auto=format&fit=crop" alt="Runway"></div>
+            <div class="gallery-item"><img src="https://images.unsplash.com/photo-1581044777550-4cfa60707c03?q=80&w=1286&auto=format&fit=crop" alt="Fashion"></div>
+            <div class="gallery-item"><img src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?q=80&w=1473&auto=format&fit=crop" alt="Style"></div>
+            <div class="gallery-item"><img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1320&auto=format&fit=crop" alt="Model"></div>
+        </div>
+    </section>
+
+    <section class="section" id="dashboard">
+        <h2>👤 <span>Личный кабинет</span></h2>
+        <div class="profile">
+            <h3>Anna Vogue</h3>
+            <p style="color:gold; margin-top:5px;">Status: VIP Member</p>
+        </div>
+        <div class="my-tickets">
+            <div class="ticket-card">
+                <span>Paris FW</span>
+                <strong>VIP Pass</strong>
+            </div>
+            <div class="ticket-card">
+                <span>Milan FW</span>
+                <strong>Standard</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="admin">
+        <h2>🛠 <span>Admin Panel</span></h2>
+        <div class="admin-grid">
+            <div class="admin-card">
+                <h4>Добавить показ</h4>
+                <input type="text" placeholder="Город">
+                <input type="text" placeholder="Дата">
+                <button>Добавить</button>
+            </div>
+            <div class="admin-card">
+                <h4>Статистика</h4>
+                <p>Пользователей: <span style="color:gold">1245</span></p>
+                <p style="margin-top:10px">Продано VIP: <span style="color:gold">312</span></p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        © 2025 Fashion Week • Luxury Platform
+    </footer>
+
+    <script>
+        // --- NAVIGATION ---
+        const burger = document.getElementById('burger');
+        const nav = document.getElementById('navLinks');
+
+        burger.onclick = () => {
+            nav.classList.toggle('active');
+            // Анимация бургера
+            burger.classList.toggle('toggle');
+        };
+
+        function closeMenu() {
+            nav.classList.remove('active');
+        }
+
+        // --- SCROLLING ---
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                const headerOffset = 80;
+                const elementPosition = element.getBoundingClientRect().top;
+                const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: "smooth"
+                });
+            }
+        }
+
+        // --- ACTIONS ---
+        function buyTicket() {
+            alert('🎉 Билет успешно забронирован! (Demo mode)');
+        }
+
+        // --- THREE JS BACKGROUND ---
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+
+        const renderer = new THREE.WebGLRenderer({
+            alpha: true,
+            antialias: true
+        });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.domElement.classList.add('three-bg');
+        document.body.appendChild(renderer.domElement);
+
+        // Создаем золотой тор (кольцо)
+        const geometry = new THREE.TorusGeometry(3.5, 0.8, 16, 100);
+        // Используем материал с реакцией на свет для объема
+        const material = new THREE.MeshStandardMaterial({
+            color: 0xffd700,
+            roughness: 0.3,
+            metalness: 0.8
+        });
+
+        const torus = new THREE.Mesh(geometry, material);
+        scene.add(torus);
+
+        // Добавляем свет, чтобы золото блестело
+        const pointLight = new THREE.PointLight(0xffffff, 1);
+        pointLight.position.set(5, 5, 5);
+        scene.add(pointLight);
+
+        const ambientLight = new THREE.AmbientLight(0x404040); // Мягкий свет
+        scene.add(ambientLight);
+
+        camera.position.z = 10;
+
+        // Адаптация при изменении размера окна
+        window.addEventListener('resize', () => {
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+        });
+
+        // Анимация
+        function animate() {
+            requestAnimationFrame(animate);
+            torus.rotation.x += 0.003;
+            torus.rotation.y += 0.005;
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
+</body>
+
+</html>
